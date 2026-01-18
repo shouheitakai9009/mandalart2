@@ -81,6 +81,24 @@
 
 **設定ファイル**: `eslint.config.mjs`
 
+## UI ライブラリ
+
+### React Aria
+
+**役割**: アクセシブルな UI コンポーネントライブラリ（ドラッグ＆ドロップ）
+
+**採用理由**:
+- Adobe が開発・メンテナンス
+- WAI-ARIA 準拠の高いアクセシビリティ
+- ヘッドレス設計（スタイルは自由にカスタマイズ可能）
+- 優れたドラッグ＆ドロップ機能（`@react-aria/dnd`）
+
+**使用パッケージ**:
+- `@react-aria/dnd` - ドラッグ＆ドロップ機能
+- `@react-stately/dnd` - ドラッグ＆ドロップの状態管理
+
+**用途**: サイドバー/リストでの中目標・タスクの並び替え
+
 ## フォント
 
 ### Noto Sans Japanese
@@ -104,6 +122,8 @@
 | next | 16.1.3 | フレームワーク |
 | react | 19.2.3 | UI ライブラリ |
 | react-dom | 19.2.3 | React DOM レンダラー |
+| @react-aria/dnd | ^3 | ドラッグ＆ドロップ |
+| @react-stately/dnd | ^3 | DnD 状態管理 |
 
 ### 開発依存関係（devDependencies）
 

@@ -82,12 +82,17 @@ Mandalart2 - マンダラートアプリケーション
   - [ ] 一覧から選択して編集画面に遷移できる
 
 #### F-006: 進捗管理
-- **説明**: 各セルの達成状況を管理し、全体の進捗を表示する
+- **説明**: タスクの達成状況を数値で管理し、全体の進捗を表示する
 - **受入条件**:
-  - [ ] 各セルの完了/未完了をトグルできる
-  - [ ] 全体の達成率がパーセンテージで表示される
-  - [ ] 各3×3グリッドごとの達成率も表示される
+  - [ ] タスクには「目標数」「現在数」「単位」を設定できる
+  - [ ] 目標数のデフォルト値は 1
+  - [ ] 単位は任意入力（例: 回、km、時間）
+  - [ ] タスクの達成率 = 現在数 ÷ 目標数
+  - [ ] 全体の達成率 = 各タスクの達成率の平均
+  - [ ] 中目標は配下タスク全てが 100% 達成で自動的に完了となる
+  - [ ] 最終目標（コアゴール）は手動で完了/未完了をトグルできる
   - [ ] 進捗に応じてビジュアルフィードバック（色の変化など）
+  - [ ] マンダラートのタイトルは最終目標の内容を自動で使用する
 
 #### F-007: 週次サイクル管理
 - **説明**: マンダラートを週単位（月曜〜日曜）で自動管理する
@@ -96,28 +101,33 @@ Mandalart2 - マンダラートアプリケーション
   - [ ] マンダラートは月曜 00:00 (JST) に開始し、日曜 23:59 に終了する
   - [ ] 期間表示: 「1/15 ~ 1/21 (残りn日)」形式で表示される
   - [ ] 週の途中で作成した場合、その週の日曜が期限となる
-  - [ ] 週終了時に未完了目標がある場合、自動的に新しいマンダラートにコピーされる
-  - [ ] 週終了時に全て完了している場合、新しいマンダラートは作成されない
+  - [ ] 週終了時に全タスクの達成率が 100% でない場合、自動的に新しいマンダラートにコピーされる
+  - [ ] コピー時、タスクの「現在数」は 0 にリセットされる（目標数・単位は引き継ぐ）
+  - [ ] 週終了時に全タスクの達成率が 100% の場合、新しいマンダラートは作成されない
   - [ ] 終了した週のマンダラートは非アクティブ（編集不可）となる
   - [ ] 非アクティブなマンダラートは閲覧可能、一覧に表示される
   - [ ] 非アクティブなマンダラートは削除不可
+  - [ ] 非アクティブなマンダラートの保持上限は 10 個、超過分は古いものから自動削除
   - [ ] 全てのマンダラートに週次サイクルが適用される
 
 #### F-008: 非アクティブユーザー管理
 - **説明**: 一定期間アクセスのないユーザーのデータを自動削除する
 - **受入条件**:
   - [ ] ユーザーのアクセス日時を記録する
+  - [ ] 1週間アクセスがないユーザーには警告メールを送信する
   - [ ] 2週間以上アクセスがないユーザーのデータは全削除される
-  - [ ] Supabase Edge Function で定期実行（cron）
+  - [ ] Supabase Edge Function で定期実行（cron: 毎日）
 
 ### フェーズ2: 機能拡張
 
 #### F-009: マンダラート削除
-- **説明**: 不要なマンダラートを削除する
+- **説明**: アクティブなマンダラートを削除する
 - **受入条件**:
+  - [ ] アクティブなマンダラートのみ削除可能（非アクティブは削除不可）
   - [ ] 削除確認ダイアログが表示される
   - [ ] 削除後、一覧から該当マンダラートが消える
-  - [ ] 削除は論理削除（復元可能）または完全削除を選択可能
+  - [ ] 削除されたマンダラートは週次の自動コピー対象外となる
+  - [ ] 削除は完全削除（復元不可）
 
 #### F-010: マンダラートエクスポート
 - **説明**: マンダラートを画像で出力する
@@ -288,14 +298,14 @@ Neutral Colors:
 
 #### グループ構造
 ```
-中目標1（位置: 31）
-├── タスク1-1（位置: 0）  [□/✓]
-├── タスク1-2（位置: 1）  [□/✓]
+中目標1（位置: 31）  [✓ 完了 / ○ 未完了]
+├── 走る         3/8回  (37.5%)
+├── 読書         5/5冊  (100%) ✓
 ├── ...
-└── タスク1-8（位置: 8）  [□/✓]
+└── 筋トレ       0/10回 (0%)
 
-中目標2（位置: 32）
-├── タスク2-1（位置: 3）  [□/✓]
+中目標2（位置: 32）  [○ 未完了]
+├── 英語学習     2/7時間 (28.6%)
 └── ...
 
 ... （8グループ）
@@ -303,14 +313,21 @@ Neutral Colors:
 
 #### 表示ルール
 - 空セル（content が空）は非表示
-- 各タスクに完了/未完了トグル
-- 中目標自体も完了/未完了トグル可能
-- グループは折りたたみ可能（オプション）
+- タスク: 「現在数 / 目標数 単位 (達成率%)」形式で表示
+- タスクの現在数は直接編集可能（+/- ボタンまたは数値入力）
+- 中目標: 配下タスク全て 100% で自動的に完了マーク
+- 中目標自体の完了/未完了は手動トグル不可（自動計算のみ）
+
+#### 並び替え機能
+- 中目標同士の並び替え: ドラッグ＆ドロップで表示順を変更可能
+- タスク同士の並び替え: 同一中目標内でドラッグ＆ドロップで表示順を変更可能
+- グリッド上でもサイドバー/リスト上でも並び替え可能（両方で同期）
+- 並び替え時は `position` を入れ替える（グリッド上の位置が実際に変わる）
 
 #### 同期動作
 - サイドバーで項目をクリック → グリッドの該当セルをハイライト
 - グリッドでセルをクリック → サイドバーの該当項目にスクロール
-- 完了状態の変更は即座に両方に反映
+- 現在数の変更は即座に両方に反映
 
 ## データ構造
 
@@ -327,7 +344,7 @@ Neutral Colors:
 CREATE TABLE mandalas (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id UUID REFERENCES auth.users(id) ON DELETE CASCADE NOT NULL,
-  title TEXT NOT NULL DEFAULT '',
+  -- title は position=40 のセル（コアゴール）の content を使用するため不要
   start_date DATE NOT NULL,                    -- 週の開始日（月曜日）
   end_date DATE NOT NULL,                      -- 週の終了日（日曜日）
   is_active BOOLEAN DEFAULT TRUE,              -- アクティブ状態（編集可能かどうか）
@@ -384,7 +401,10 @@ CREATE TABLE mandala_cells (
   mandala_id UUID REFERENCES mandalas(id) ON DELETE CASCADE NOT NULL,
   position INTEGER NOT NULL CHECK (position >= 0 AND position <= 80),
   content TEXT NOT NULL DEFAULT '',
-  is_completed BOOLEAN DEFAULT FALSE,
+  is_completed BOOLEAN DEFAULT FALSE,        -- 最終目標・中目標用
+  target_count INTEGER NOT NULL DEFAULT 1,   -- タスク用: 目標数
+  current_count INTEGER NOT NULL DEFAULT 0,  -- タスク用: 現在数
+  unit TEXT NOT NULL DEFAULT '',             -- タスク用: 単位（回、km など）
   updated_at TIMESTAMPTZ DEFAULT NOW(),
   UNIQUE(mandala_id, position)
 );
@@ -392,11 +412,39 @@ CREATE TABLE mandala_cells (
 -- RLS ポリシー
 ALTER TABLE mandala_cells ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY "Users can manage cells of own mandalas"
-  ON mandala_cells FOR ALL
+-- 閲覧: 自分のマンダラートのセルは全て閲覧可能
+CREATE POLICY "Users can view cells of own mandalas"
+  ON mandala_cells FOR SELECT
   USING (
     mandala_id IN (
       SELECT id FROM mandalas WHERE user_id = auth.uid()
+    )
+  );
+
+-- 作成: 自分のマンダラートにセルを作成可能
+CREATE POLICY "Users can create cells of own mandalas"
+  ON mandala_cells FOR INSERT
+  WITH CHECK (
+    mandala_id IN (
+      SELECT id FROM mandalas WHERE user_id = auth.uid()
+    )
+  );
+
+-- 更新: アクティブなマンダラートのセルのみ更新可能
+CREATE POLICY "Users can update cells of own active mandalas"
+  ON mandala_cells FOR UPDATE
+  USING (
+    mandala_id IN (
+      SELECT id FROM mandalas WHERE user_id = auth.uid() AND is_active = TRUE
+    )
+  );
+
+-- 削除: アクティブなマンダラートのセルのみ削除可能
+CREATE POLICY "Users can delete cells of own active mandalas"
+  ON mandala_cells FOR DELETE
+  USING (
+    mandala_id IN (
+      SELECT id FROM mandalas WHERE user_id = auth.uid() AND is_active = TRUE
     )
   );
 ```
@@ -409,7 +457,7 @@ CREATE POLICY "Users can manage cells of own mandalas"
 export interface Mandala {
   id: string;
   userId: string;
-  title: string;
+  // title は最終目標（コアゴール）の content から自動取得
   startDate: string;       // 週の開始日（月曜日）YYYY-MM-DD
   endDate: string;         // 週の終了日（日曜日）YYYY-MM-DD
   isActive: boolean;       // アクティブ状態（編集可能かどうか）
@@ -424,9 +472,15 @@ export interface MandalaCell {
   mandalaId: string;
   position: number;        // 0-80
   content: string;
-  isCompleted: boolean;
+  isCompleted: boolean;    // 最終目標・中目標用（中目標は配下タスク全完了で自動true）
+  targetCount: number;     // タスク用: 目標数（デフォルト: 1）
+  currentCount: number;    // タスク用: 現在数
+  unit: string;            // タスク用: 単位（例: "回", "km"）
   updatedAt: string;
 }
+
+// セルの種類を判定するためのユーティリティ型
+export type CellType = 'coreGoal' | 'subGoal' | 'task';
 
 // 計算プロパティ用のユーティリティ型
 export interface MandalaCellWithMeta extends MandalaCell {
@@ -434,14 +488,15 @@ export interface MandalaCellWithMeta extends MandalaCell {
   col: number;             // 0-8
   gridIndex: number;       // 0-8（どの3×3グリッドに属するか）
   isCenter: boolean;       // 中央グリッド（gridIndex: 4）に属するか
-  isCoreGoal: boolean;     // 最終目標セル（position: 40）か
+  cellType: CellType;      // セルの種類
+  progress: number;        // タスクの場合: currentCount / targetCount * 100
 }
 
 export interface MandalaWithProgress extends Mandala {
-  progress: number;        // 0-100 (%)
-  gridProgress: number[];  // 各グリッドの進捗率（9要素）
+  progress: number;        // 0-100 (%) 全タスクの達成率の平均
   remainingDays: number;   // 残り日数
   periodDisplay: string;   // 期間表示（例: "1/15 ~ 1/21"）
+  title: string;           // コアゴールの content から取得
 }
 
 // ユーザーアクセスログ
@@ -547,15 +602,18 @@ Google アカウントで簡単にログインできるようにしたい。
 | 用語 | 説明 |
 |------|------|
 | マンダラート | 9×9のグリッドを使用した目標達成ツール |
-| コアゴール | 中央セル（position: 40）に配置する最終目標 |
-| 中間目標 | コアゴールを達成するための8つの主要目標（中央グリッドの周囲8セル） |
-| アクションアイテム | 各中間目標を達成するための具体的な行動（外側グリッドのセル） |
+| コアゴール（最終目標） | 中央セル（position: 40）に配置する最終目標。手動で完了/未完了をトグル可能 |
+| 中目標 | コアゴールを達成するための8つの主要目標（中央グリッドの周囲8セル）。配下タスク全完了で自動的に完了となる |
+| タスク | 各中目標を達成するための具体的な行動（外側グリッドのセル）。目標数・現在数・単位を持つ |
 | グリッド | 3×3のセル群、全体で9つのグリッドがある |
-| 達成率 | 完了したセルの割合をパーセンテージで表したもの |
+| 目標数 | タスクの達成目標となる数値（デフォルト: 1） |
+| 現在数 | タスクの現在の達成数値 |
+| 達成率 | タスク: 現在数÷目標数。全体: 各タスクの達成率の平均 |
 | 週次サイクル | マンダラートの有効期間（月曜00:00〜日曜23:59 JST） |
 | アクティブ | 現在の週のマンダラート、編集可能な状態 |
-| 非アクティブ | 終了した週のマンダラート、閲覧のみ可能 |
-| 週次ローテーション | 週末に未完了目標を新しいマンダラートにコピーする処理 |
+| 非アクティブ | 終了した週のマンダラート、閲覧のみ可能、削除不可 |
+| 週次ローテーション | 週末に未完了のマンダラートを新週にコピーする処理。現在数は0にリセット |
+| 保持上限 | 非アクティブなマンダラートの最大保持数（10個） |
 
 ## 変更履歴
 
@@ -565,3 +623,5 @@ Google アカウントで簡単にログインできるようにしたい。
 | 2025-01-19 | 1.1.0 | 要件詳細化（認証、デザイン、進捗管理、バックエンド） | - |
 | 2026-01-19 | 1.2.0 | 週次サイクル機能追加（F-007, F-008）、データ構造更新 | - |
 | 2026-01-19 | 1.3.0 | UIレイアウト要件追加（サイドバー、タブ切り替え、ヘッダー構成） | - |
+| 2026-01-19 | 2.0.0 | 進捗管理を大幅刷新: タスクに目標数/現在数/単位を追加、達成率計算方式変更、中目標の自動完了、週次コピー時のリセット仕様、非アクティブ保持上限10個、削除機能の制限明確化、RLSポリシー強化 | - |
+| 2026-01-19 | 2.1.0 | 並び替え機能追加（中目標同士・タスク同士のドラッグ＆ドロップ、position 入れ替え方式） | - |
