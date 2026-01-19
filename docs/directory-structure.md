@@ -96,8 +96,10 @@ mandalart2/
 │   └── types/                      # 共有型定義
 │       └── mandala.ts
 ├── .gitignore
+├── .mcp.json                          # MCP サーバー設定（shadcn）
 ├── bun.lockb
 ├── CLAUDE.md
+├── components.json                    # shadcn/ui 設定
 ├── eslint.config.mjs
 ├── next.config.ts
 ├── package.json
@@ -139,9 +141,35 @@ mandalart2/
 
 ### ui（汎用UIコンポーネント）
 
+- **shadcn/ui** をベースに構築
 - ビジネスロジックを持たない
 - props のみで見た目と振る舞いを制御
 - 他プロジェクトにも流用可能
+
+#### shadcn/ui コンポーネントの追加
+
+```bash
+# コンポーネントを追加（src/ui/ に配置される）
+bunx shadcn@latest add button
+bunx shadcn@latest add card dialog input
+
+# 複数同時に追加
+bunx shadcn@latest add button card dialog
+```
+
+追加されたコンポーネントは `src/ui/` にフラットに配置されます：
+
+```
+src/ui/
+├── button.tsx          # shadcn/ui Button
+├── card.tsx            # shadcn/ui Card
+├── dialog.tsx          # shadcn/ui Dialog
+└── input.tsx           # shadcn/ui Input
+```
+
+#### カスタムコンポーネント
+
+shadcn/ui を拡張したカスタムコンポーネントはディレクトリ構成で管理：
 
 ```
 src/ui/Card/

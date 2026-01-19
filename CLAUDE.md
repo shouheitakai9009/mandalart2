@@ -12,11 +12,29 @@
 - 目標達成に取り組みたい一般ユーザー
 - 自己成長・キャリアアップを目指す社会人・学生
 
-### 主な機能
+### 主な機能（計画）
 - Google 認証によるログイン
 - マンダラート作成・編集（複数作成可能）
 - 進捗管理（パーセンテージ表示）
 - クラウド同期（Supabase）
+
+## 現在の状態
+
+プロジェクトは**初期段階**です。Next.jsのテンプレートから開発を開始したところです。
+
+### 実装済み
+- Next.js 16 + React 19 + TypeScript の基盤
+- Tailwind CSS 4 によるスタイリング環境
+- Noto Sans JP フォント設定
+- Jotai（状態管理）インストール済み
+- React Aria DnD インストール済み
+- shadcn/ui（UIコンポーネント）+ Lucide Icons
+
+### 未実装
+- 認証機能（Supabase Auth）
+- データベース連携（Supabase）
+- マンダラートのUI・機能
+- 各種画面
 
 ## クイックリファレンス
 
@@ -36,27 +54,39 @@ bun start
 bun lint
 ```
 
-### 主要ディレクトリ
+### ディレクトリ構成
 
+**現在存在するディレクトリ:**
 - `src/app/` - App Router ページとレイアウト
-- `src/components/` - 再利用可能なコンポーネント
-- `src/hooks/` - カスタムフック
-- `src/lib/` - ユーティリティ関数
+  - `(auth)/` - 認証関連ページ（未ログイン用）
+  - `(main)/` - メインアプリページ（ログイン済み用）
+- `src/ui/` - 汎用UIコンポーネント（shadcn/ui ベース）
+- `src/widgets/` - ドメインコンポーネント（ビジネスロジックあり）
+- `src/lib/` - ユーティリティ関数（`cn()` など）
 - `src/types/` - TypeScript 型定義
+- `src/hooks/` - 共有カスタムフック
 - `public/` - 静的アセット
 - `docs/` - プロジェクトドキュメント
 
+**今後作成予定:**
+- `src/lib/supabase/` - Supabase クライアント
+- `src/store/` - Jotai atoms
+
 ## 技術スタック
 
-| カテゴリ | 技術 | バージョン |
-|---------|------|-----------|
-| フレームワーク | Next.js | 16.1.3 |
-| ライブラリ | React | 19.2.3 |
-| 言語 | TypeScript | ^5 |
-| スタイリング | Tailwind CSS | ^4 |
-| バックエンド | Supabase | - |
-| パッケージマネージャー | Bun | - |
-| Linter | ESLint | ^9 |
+| カテゴリ | 技術 | バージョン | 状態 |
+|---------|------|-----------|------|
+| フレームワーク | Next.js | 16.1.3 | ✅ 導入済み |
+| ライブラリ | React | 19.2.3 | ✅ 導入済み |
+| 言語 | TypeScript | ^5 | ✅ 導入済み |
+| スタイリング | Tailwind CSS | ^4 | ✅ 導入済み |
+| UIコンポーネント | shadcn/ui | latest | ✅ 導入済み |
+| 状態管理 | Jotai | 2.16.2 | ✅ 導入済み |
+| DnD | React Aria DnD | ^3 | ✅ 導入済み |
+| アイコン | Lucide Icons | 0.562.0 | ✅ 導入済み |
+| バックエンド | Supabase | - | 📋 計画中 |
+| パッケージマネージャー | Bun | - | ✅ 導入済み |
+| Linter | ESLint | ^9 | ✅ 導入済み |
 
 ## デザインシステム
 
@@ -84,7 +114,6 @@ Neutral:
 - 角丸を多用したソフトなデザイン
 - 適度なシャドウで奥行きを表現
 - アニメーション（ホバー、トランジション）を活用
-- アイコン: Lucide Icons
 
 ## コーディング規約
 
@@ -113,9 +142,10 @@ Neutral:
 - コンポーネント: `PascalCase.tsx`
 - フック: `useCamelCase.ts`
 - ユーティリティ: `camelCase.ts`
+- Jotai atoms: `camelCaseAtom.ts`
 - ページ: `page.tsx`（Next.js App Router 規約）
 
-## データモデル
+## データモデル（計画）
 
 ### マンダラート構造
 ```
@@ -143,7 +173,7 @@ position (0-80) でセルを識別
 中央グリッド: 30, 31, 32, 39, 40, 41, 48, 49, 50
 ```
 
-### 主要な型
+### 主要な型（計画）
 ```typescript
 interface Mandala {
   id: string;
@@ -163,7 +193,17 @@ interface MandalaCell {
 }
 ```
 
-## Supabase 設定
+## 画面構成（計画）
+
+| 画面 | URL | 説明 | 状態 |
+|------|-----|------|------|
+| ホーム | `/` | 初期ページ | 📋 未実装 |
+| ログイン | `/login` | Google ログイン | 📋 未実装 |
+| ダッシュボード | `/dashboard` | マンダラート一覧 | 📋 未実装 |
+| 新規作成 | `/mandala/new` | マンダラート作成 | 📋 未実装 |
+| 編集 | `/mandala/[id]` | マンダラート編集 | 📋 未実装 |
+
+## Supabase 設定（計画）
 
 ### テーブル
 - `mandalas` - マンダラート本体
@@ -171,15 +211,6 @@ interface MandalaCell {
 
 ### RLS（Row Level Security）
 - 各ユーザーは自分のデータのみアクセス可能
-
-## 画面構成
-
-| 画面 | URL | 説明 |
-|------|-----|------|
-| ログイン | `/login` | Google ログイン |
-| ダッシュボード | `/` | マンダラート一覧 |
-| 新規作成 | `/mandala/new` | マンダラート作成 |
-| 編集 | `/mandala/[id]` | マンダラート編集 |
 
 ## ドキュメント
 
@@ -202,4 +233,4 @@ interface MandalaCell {
 - Node.js ではなく Bun を使用
 - Tailwind CSS 4 は新しい設定方式を採用
 - Next.js 16 は App Router をデフォルトで使用
-- Supabase の環境変数設定が必要（`.env.local`）
+- Supabase の環境変数設定が必要（`.env.local`）※導入後

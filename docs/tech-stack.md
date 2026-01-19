@@ -81,7 +81,79 @@
 
 **設定ファイル**: `eslint.config.mjs`
 
+## 状態管理
+
+### Jotai 2.16.2
+
+**役割**: 原子的（Atomic）状態管理ライブラリ
+
+**採用理由**:
+- プリミティブで柔軟なAPI（最小限のボイラープレート）
+- React 19 / Server Components との相性が良い
+- ボトムアップのアプローチで必要な状態を「atom」として定義
+- バンドルサイズが小さく軽量
+- TypeScript ファーストな設計
+
+**基本的な使い方**:
+```typescript
+import { atom, useAtom } from 'jotai';
+
+// atom の定義
+const countAtom = atom(0);
+
+// コンポーネントでの使用
+function Counter() {
+  const [count, setCount] = useAtom(countAtom);
+  return <button onClick={() => setCount(c => c + 1)}>{count}</button>;
+}
+```
+
+**用途**: マンダラートのセル状態、UI状態、編集モードなどの管理
+
 ## UI ライブラリ
+
+### shadcn/ui
+
+**役割**: 再利用可能なUIコンポーネントコレクション
+
+**採用理由**:
+- コピー&ペースト型（node_modulesではなくプロジェクト内に配置）
+- 完全にカスタマイズ可能
+- Radix UI プリミティブベースで高いアクセシビリティ
+- Tailwind CSS との完璧な統合
+- New York スタイルを採用
+
+**設定ファイル**: `components.json`
+
+**コンポーネント追加方法**:
+```bash
+bunx shadcn@latest add button
+bunx shadcn@latest add card dialog
+```
+
+**関連パッケージ**:
+- `class-variance-authority` - バリアント管理
+- `clsx` + `tailwind-merge` - クラス名ユーティリティ（`cn()` 関数）
+- `tw-animate-css` - アニメーション
+
+**用途**: ボタン、カード、ダイアログ、フォームなどの基本UIコンポーネント
+
+### Lucide Icons 0.562.0
+
+**役割**: アイコンライブラリ
+
+**採用理由**:
+- shadcn/ui のデフォルトアイコンライブラリ
+- 軽量で tree-shaking 対応
+- 豊富なアイコン数（1000+）
+- React コンポーネントとして使用可能
+
+**基本的な使い方**:
+```typescript
+import { Check, X, Settings } from 'lucide-react';
+
+<Check className="h-4 w-4" />
+```
 
 ### React Aria
 
@@ -124,12 +196,18 @@
 | react-dom | 19.2.3 | React DOM レンダラー |
 | @react-aria/dnd | ^3 | ドラッグ＆ドロップ |
 | @react-stately/dnd | ^3 | DnD 状態管理 |
+| jotai | 2.16.2 | 状態管理 |
+| lucide-react | 0.562.0 | アイコン |
+| class-variance-authority | 0.7.1 | バリアント管理 |
+| clsx | 2.1.1 | クラス名結合 |
+| tailwind-merge | 3.4.0 | Tailwindクラスマージ |
 
 ### 開発依存関係（devDependencies）
 
 | パッケージ | バージョン | 用途 |
 |-----------|-----------|------|
 | @tailwindcss/postcss | ^4 | Tailwind CSS 処理 |
+| tw-animate-css | 1.4.0 | アニメーション |
 | @types/node | ^20 | Node.js 型定義 |
 | @types/react | ^19 | React 型定義 |
 | @types/react-dom | ^19 | React DOM 型定義 |
