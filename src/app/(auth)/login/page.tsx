@@ -1,12 +1,10 @@
 "use client";
 
+import { useAuthContext } from "@/providers/AuthProvider";
 import { BrandSection, LoginCard } from "@/widgets/auth";
 
 export default function LoginPage() {
-  const handleGoogleLogin = () => {
-    // TODO: Supabase Auth 実装時に Google ログイン処理を追加
-    console.log("Google login clicked");
-  };
+  const { signInWithGoogle, isLoading, error } = useAuthContext();
 
   return (
     <div className="flex min-h-screen w-full">
@@ -14,7 +12,11 @@ export default function LoginPage() {
 
       <div className="flex-1 flex items-center justify-center lg:justify-start p-8 bg-neutral-50">
         <div className="w-full max-w-md lg:ml-12">
-          <LoginCard onLogin={handleGoogleLogin} />
+          <LoginCard
+            onLogin={signInWithGoogle}
+            isLoading={isLoading}
+            error={error}
+          />
         </div>
       </div>
     </div>

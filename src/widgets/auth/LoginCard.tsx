@@ -1,6 +1,6 @@
 "use client";
 
-import { Target, TrendingUp, Calendar } from "lucide-react";
+import { Target, TrendingUp, Calendar, AlertCircle } from "lucide-react";
 import {
   Card,
   CardContent,
@@ -11,6 +11,7 @@ import {
 import { FeatureBadge } from "@/ui/feature-badge";
 import { MandalartLogo } from "@/ui/mandalart-logo";
 import { GoogleLoginButton } from "./GoogleLoginButton";
+import type { AuthError } from "@/types/auth";
 
 const MOBILE_FEATURES = [
   {
@@ -32,9 +33,15 @@ const MOBILE_FEATURES = [
 
 interface LoginCardProps {
   onLogin: () => void;
+  isLoading?: boolean;
+  error?: AuthError | null;
 }
 
-export function LoginCard({ onLogin }: LoginCardProps) {
+export function LoginCard({
+  onLogin,
+  isLoading = false,
+  error = null,
+}: LoginCardProps) {
   return (
     <Card className="w-full max-w-md shadow-xl border-0">
       <CardHeader className="text-center space-y-4 pb-2">
@@ -48,7 +55,9 @@ export function LoginCard({ onLogin }: LoginCardProps) {
       </CardHeader>
 
       <CardContent className="space-y-6 pt-4">
-        <GoogleLoginButton onLogin={onLogin} />
+        {error && <ErrorMessage message={error.message} />}
+
+        <GoogleLoginButton onLogin={onLogin} isLoading={isLoading} />
 
         <Divider />
 
@@ -61,6 +70,15 @@ export function LoginCard({ onLogin }: LoginCardProps) {
         <MobileFeatureList />
       </CardContent>
     </Card>
+  );
+}
+
+function ErrorMessage({ message }: { message: string }) {
+  return (
+    <div className="flex items-center gap-2 p-3 text-sm text-red-600 bg-red-50 rounded-lg">
+      <AlertCircle className="w-4 h-4 flex-shrink-0" />
+      <span>{message}</span>
+    </div>
   );
 }
 
